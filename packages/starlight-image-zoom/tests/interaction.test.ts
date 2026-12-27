@@ -42,6 +42,34 @@ test('removes the dialog after unzooming an image', async ({ testPage }) => {
   await expect(testPage.page.locator('dialog.starlight-image-zoom-dialog')).not.toBeAttached()
 })
 
+test('unzooms an image when pressing Escape twice', async ({ testPage }) => {
+  await testPage.goto('zoom')
+
+  await expect(testPage.getNthImage(0)).toBeZoomedAfterClick()
+
+  await testPage.page.keyboard.press('Escape')
+  await testPage.page.keyboard.press('Escape')
+
+  await expect(testPage.page.locator('dialog.starlight-image-zoom-dialog')).not.toBeAttached()
+  await expect(testPage.getNthImage(0)).toBeVisible()
+  await expect(testPage.page.locator('body')).not.toHaveCSS('overflow', 'hidden')
+  await expect(testPage.getNthImage(0)).toBeZoomedAfterClick()
+})
+
+test('unzooms an image when the browser closes the dialog', async ({ testPage }) => {
+  await testPage.goto('zoom')
+
+  await expect(testPage.getNthImage(0)).toBeZoomedAfterClick()
+
+  await testPage.page.locator('dialog.starlight-image-zoom-dialog').evaluate((dialog: HTMLDialogElement) => {
+    dialog.close()
+  })
+
+  await expect(testPage.page.locator('dialog.starlight-image-zoom-dialog')).not.toBeAttached()
+  await expect(testPage.getNthImage(0)).toBeVisible()
+  await expect(testPage.page.locator('body')).not.toHaveClass(/starlight-image-zoom-/)
+})
+
 test('zooms an image without waiting for the browser to be idle', async ({ testPage }) => {
   await testPage.goto('zoom')
 
