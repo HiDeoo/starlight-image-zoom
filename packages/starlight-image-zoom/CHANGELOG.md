@@ -1,5 +1,11 @@
 # starlight-image-zoom
 
+## 0.16.4
+
+### Patch Changes
+
+- [#87](https://github.com/HiDeoo/starlight-image-zoom/pull/87) [`5709018`](https://github.com/HiDeoo/starlight-image-zoom/commit/570901800aa7e39513e24aa8291311b81df03134) Thanks [@Paxency](https://github.com/Paxency)! - Fixes an issue where pressing Escape twice quickly while an image is zoomed could leave the image hidden and page scrolling disabled.
+
 ## 0.16.3
 
 ### Patch Changes
