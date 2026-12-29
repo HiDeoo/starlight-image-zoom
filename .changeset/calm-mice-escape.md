@@ -2,4 +2,4 @@
 "starlight-image-zoom": patch
 ---
 
-Fixes an issue where pressing <kbd>Escape</kbd> twice while unzooming an image could leave the image hidden and page scrolling disabled.
+Fixes an issue where pressing Escape twice quickly while an image is zoomed could leave the image hidden and page scrolling disabled.
