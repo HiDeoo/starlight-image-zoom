@@ -323,6 +323,8 @@ if (!config.showCaptions) dataAttributes['data-hide-caption'] = ''
         // Open the dialog.
         document.addEventListener('wheel', this.#onWheel, { once: true })
         dialog.addEventListener('cancel', this.#onCancel)
+        // A second Escape press closes the dialog despite `preventDefault()`, so `transitionend` never fires.
+        dialog.addEventListener('close', this.#onUnzoomEnd)
         dialog.showModal()
 
         // Ensure the zoomed image is positioned over the original image before running the animation.
@@ -362,7 +364,7 @@ if (!config.showCaptions) dataAttributes['data-hide-caption'] = ''
         const { dialog, header, image } = this.#currentZoom
 
         // Show the source image.
-        document.body.classList.remove(this.#classList.transition)
+        document.body.classList.remove(this.#classList.opened, this.#classList.transition)
         image.classList.remove(this.#classList.source)
 
         // Remove the portaled dialog.
