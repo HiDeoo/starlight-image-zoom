@@ -181,6 +181,7 @@ if (!config.showCaptions) dataAttributes['data-hide-caption'] = ''
   customElements.define(
     'starlight-image-zoom',
     class StarlightImageZoom extends HTMLElement {
+      #abortController?: AbortController | undefined
       #currentZoom?: CurrentZoom | undefined
       #images: ZoomableElement[] = []
       #previousFocus?: Element | null | undefined
@@ -194,44 +195,43 @@ if (!config.showCaptions) dataAttributes['data-hide-caption'] = ''
       }
       #dataZoomTransformKey = 'zoomTransform'
 
-      static #initialized = false
+      connectedCallback() {
+        this.#abortController = new AbortController()
+        const { signal } = this.#abortController
 
-      constructor() {
-        super()
+        onIdle(() => {
+          // The element may have been removed before the browser is idle, e.g. after a client-side navigation.
+          if (signal.aborted) return
 
-        const initialize = () => {
-          onIdle(() => {
-            const zoomables = [...document.querySelectorAll(STARLIGHT_IMAGE_ZOOM_ZOOMABLE_TAG)]
-            if (zoomables.length === 0) return
+          const zoomables = [...document.querySelectorAll(STARLIGHT_IMAGE_ZOOM_ZOOMABLE_TAG)]
+          if (zoomables.length === 0) return
 
-            this.#setupZoom(zoomables)
-            document.addEventListener('click', this.#onClick)
-            window.addEventListener('resize', this.#onResize)
-          })
-        }
-        addEventListener('DOMContentLoaded', initialize, { once: true })
-        document.addEventListener(
-          'astro:after-preparation',
-          () => {
-            document.removeEventListener('click', this.#onClick)
-            window.removeEventListener('resize', this.#onResize)
-          },
-          { once: true },
-        )
-        StarlightImageZoom.#initialized ||= document.addEventListener('astro:after-swap', initialize) === undefined
+          this.#setupZoom(zoomables, signal)
+          document.addEventListener('click', this.#onClick, { signal })
+          window.addEventListener('resize', this.#onResize, { signal })
+        })
       }
 
-      #setupZoom(zoomables: Element[]) {
+      disconnectedCallback() {
+        this.#abortController?.abort()
+        this.#close(true)
+      }
+
+      #setupZoom(zoomables: Element[], signal: AbortSignal) {
         for (const zoomable of zoomables) {
           const img = zoomable.querySelector<ZoomableElement>(':scope > img, :scope > picture img, :scope > svg')
           if (!img) continue
 
           this.#images.push(img)
 
-          zoomable.querySelector('button')?.addEventListener('click', (event) => {
-            event.stopPropagation()
-            this.#open(img)
-          })
+          zoomable.querySelector('button')?.addEventListener(
+            'click',
+            (event) => {
+              event.stopPropagation()
+              this.#open(img)
+            },
+            { signal },
+          )
         }
       }
 
