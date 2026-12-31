@@ -200,6 +200,9 @@ if (!config.showCaptions) dataAttributes['data-hide-caption'] = ''
         super()
 
         const initialize = () => {
+          // The page can be swapped while an image is zoomed, e.g. when navigating back.
+          this.#close(true)
+
           onIdle(() => {
             const zoomables = [...document.querySelectorAll(STARLIGHT_IMAGE_ZOOM_ZOOMABLE_TAG)]
             if (zoomables.length === 0) return

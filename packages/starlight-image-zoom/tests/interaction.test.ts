@@ -70,6 +70,20 @@ test('unzooms an image when the browser closes the dialog', async ({ testPage })
   await expect(testPage.page.locator('body')).not.toHaveClass(/starlight-image-zoom-/)
 })
 
+test('zooms an image after navigating back with a zoomed image', async ({ testPage }) => {
+  await testPage.goto('view-transitions')
+
+  await testPage.page.getByRole('link', { name: 'Next page' }).click()
+  await testPage.page.waitForURL(/\?next$/)
+
+  await expect(testPage.getNthImage(0)).toBeZoomedAfterClick()
+
+  await testPage.page.goBack()
+
+  await expect(testPage.getZoomedImage()).not.toBeAttached()
+  await expect(testPage.getNthImage(0)).toBeZoomedAfterClick()
+})
+
 test('zooms an image without waiting for the browser to be idle', async ({ testPage }) => {
   await testPage.goto('zoom')
 
