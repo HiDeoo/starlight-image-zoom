@@ -1,5 +1,11 @@
 # starlight-image-zoom
 
+## 0.16.5
+
+### Patch Changes
+
+- [#89](https://github.com/HiDeoo/starlight-image-zoom/pull/89) [`50c9f41`](https://github.com/HiDeoo/starlight-image-zoom/commit/50c9f415f756af07205dfb431388a9bb70517ce6) Thanks [@Paxency](https://github.com/Paxency)! - Fixes an issue where images could no longer be zoomed after navigating to another page while an image was zoomed when using the Astro `<ClientRouter />` component.
+
 ## 0.16.4
 
 ### Patch Changes
